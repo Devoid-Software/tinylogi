@@ -17,7 +17,7 @@ same protocol but haven't been tested.
 The cask puts `Tinylogi.app` in `/Applications` and starts it as a background job at login:
 
 ```sh
-brew install --cask D3v01dZA/tap/tinylogi
+brew install --cask Devoid-Software/tap/tinylogi
 ```
 
 tinylogi is signed with a personal certificate rather than an Apple Developer ID, and macOS
@@ -78,7 +78,7 @@ signature is what lets macOS keep tinylogi's permissions across rebuilds.
 | `make release` | Tag `v<version>` from `Cargo.toml`, publish the GitHub release and update the cask in `../homebrew-tap` |
 
 To release, bump `version` in `Cargo.toml`, commit, then run `make release`. It needs `gh`
-logged in and a clone of [homebrew-tap](https://github.com/D3v01dZA/homebrew-tap) next to this
+logged in and a clone of [homebrew-tap](https://github.com/Devoid-Software/homebrew-tap) next to this
 repo.
 
 The code is in three files: `src/hidpp.rs` (the HID++ transport), `src/keys.rs` (synthetic key and
