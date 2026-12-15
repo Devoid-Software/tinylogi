@@ -23,7 +23,9 @@ brew install --cask Devoid-Software/tap/tinylogi
 tinylogi is signed with Devoid Software LLC's Developer ID and notarized by Apple. Then:
 
 1. Create `~/.config/tinylogi.toml`, starting from [`tinylogi.example.toml`](tinylogi.example.toml).
-2. Allow **Tinylogi** in System Settings → Privacy & Security under **Input Monitoring** and
+2. Run `tinylogi --start` to start it now rather than at your next login. Upgrades restart it
+   by themselves.
+3. Allow **Tinylogi** in System Settings → Privacy & Security under **Input Monitoring** and
    **Accessibility** (and **Device Control & Data Access**, if your macOS has it). It picks up
    the permissions within 30 seconds.
 

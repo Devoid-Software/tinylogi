@@ -69,12 +69,13 @@ use std::os::unix::process::CommandExt;
 use std::sync::atomic::{AtomicBool, Ordering::Relaxed};
 use std::time::Duration;
 
-const USAGE: &str = "usage: tinylogi [--once | --list | --reload] [--debug] [config]
+const USAGE: &str = "usage: tinylogi [--once | --list | --reload | --start] [--debug] [config]
 
   (default)  apply config, then stay in the foreground handling buttons
   --once     apply dpi/smartshift/wheel/thumbwheel settings and exit
   --list     print every connected device's remappable buttons
   --reload   tell running tinylogi processes to reread their config (same as SIGHUP)
+  --start    start (or restart) the installed background job without logging out
   --debug    log HID++ traffic, button events and key presses to stderr
 
 config defaults to ~/.config/tinylogi.toml";
@@ -213,6 +214,7 @@ fn run() -> Result<(), String> {
             "--once" => once = true,
             "--list" => list = true,
             "--reload" => return reload(),
+            "--start" => return start(),
             "--debug" => DEBUG.store(true, Relaxed),
             "-h" | "--help" => {
                 println!("{USAGE}");
@@ -336,6 +338,50 @@ fn reload() -> Result<(), String> {
         .status()
         .map_err(|e| e.to_string())?;
     eprintln!("asked tinylogi to reload; see its log (/tmp/tinylogi.log, or make dev's output)");
+    Ok(())
+}
+
+/// The background job's launchd label, which is also the app's bundle ID.
+const JOB: &str = "com.devoidsoftware.tinylogi";
+
+unsafe extern "C" {
+    fn getuid() -> u32;
+}
+
+/// Loads the LaunchAgent the cask installed, or restarts it if it's already loaded. Homebrew's
+/// sandbox can't load it during install, so a fresh install runs this or waits for the next login.
+fn start() -> Result<(), String> {
+    let plist = format!(
+        "{}/Library/LaunchAgents/{JOB}.plist",
+        std::env::var("HOME").unwrap_or_default()
+    );
+    if std::fs::metadata(&plist).is_err() {
+        return Err(format!("{plist} is missing; install tinylogi with Homebrew first"));
+    }
+    let domain = format!("gui/{}", unsafe { getuid() });
+    let service = format!("{domain}/{JOB}");
+    let launchctl = |args: &[&str], quiet: bool| {
+        let mut cmd = std::process::Command::new("launchctl");
+        cmd.args(args).stdout(std::process::Stdio::null());
+        if quiet {
+            cmd.stderr(std::process::Stdio::null());
+        }
+        cmd.status().map_err(|e| e.to_string())
+    };
+    // launchd refuses a LaunchAgent that still carries the download quarantine flag.
+    let _ = std::process::Command::new("xattr")
+        .args(["-d", "com.apple.quarantine", &plist])
+        .stderr(std::process::Stdio::null())
+        .status();
+    let (args, done) = if launchctl(&["print", &service], true)?.success() {
+        (vec!["kickstart", "-k", &service], "restarted")
+    } else {
+        (vec!["bootstrap", &domain, &plist], "started")
+    };
+    if !launchctl(&args, false)?.success() {
+        return Err(format!("launchctl {} failed", args.join(" ")));
+    }
+    eprintln!("{done} tinylogi in the background; its log is /tmp/tinylogi.log");
     Ok(())
 }
 
