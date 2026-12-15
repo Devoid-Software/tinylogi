@@ -2,8 +2,8 @@
 # Runs a built Tinylogi.app in the foreground with debug logging. The installed background job
 # is paused meanwhile so the two don't fight over the mouse; Ctrl-C stops it and resumes the job.
 APP=$1
-AGENT=gui/$(id -u)/net.caltona.tinylogi
-PLIST=~/Library/LaunchAgents/net.caltona.tinylogi.plist
+AGENT=gui/$(id -u)/com.devoidsoftware.tinylogi
+PLIST=~/Library/LaunchAgents/com.devoidsoftware.tinylogi.plist
 LOG=/tmp/tinylogi-dev.log
 
 launchctl bootout "$AGENT" 2>/dev/null

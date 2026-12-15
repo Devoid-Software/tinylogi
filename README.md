@@ -20,16 +20,7 @@ The cask puts `Tinylogi.app` in `/Applications` and starts it as a background jo
 brew install --cask Devoid-Software/tap/tinylogi
 ```
 
-tinylogi is signed with a personal certificate rather than an Apple Developer ID, and macOS
-refuses to launch it until that certificate is trusted for code signing (SHA-1
-`46:09:5E:CF:A5:9F:B4:43:E0:66:93:E5:A4:5C:3C:BA:5A:EF:95:13`). Once per Mac:
-
-```sh
-security add-trusted-cert -r trustRoot -p codeSign \
-  -k ~/Library/Keychains/login.keychain-db "$(brew --caskroom)"/tinylogi/*/tinylogi-cert.pem
-```
-
-Finally:
+tinylogi is signed with Devoid Software LLC's Developer ID and notarized by Apple. Then:
 
 1. Create `~/.config/tinylogi.toml`, starting from [`tinylogi.example.toml`](tinylogi.example.toml).
 2. Allow **Tinylogi** in System Settings → Privacy & Security under **Input Monitoring** and
@@ -65,8 +56,9 @@ permissions for your terminal: `--list` runs itself as the app when the terminal
 
 ## Development
 
-You need Rust and a code-signing identity named `tinylogi` in your login keychain. A stable
-signature is what lets macOS keep tinylogi's permissions across rebuilds.
+You need Rust and the Devoid Software LLC Developer ID certificate in your login keychain. A stable
+signature is what lets macOS keep tinylogi's permissions across rebuilds. To build with another
+identity, pass it to make: `make app IDENTITY="Developer ID Application: …"`.
 
 | Command | Does |
 |---|---|
@@ -74,11 +66,13 @@ signature is what lets macOS keep tinylogi's permissions across rebuilds.
 | `make log` | Follow the installed app's log |
 | `make app` | Build and sign `target/Tinylogi.app` |
 | `make icon` | Redraw `macos/AppIcon.icns` from `macos/icon.swift` |
-| `make dist` | Zip the app, LaunchAgent and example config for a release |
+| `make notarize` | Build, notarize and staple `target/Tinylogi.app` |
+| `make dist` | Zip the notarized app, LaunchAgent and example config for a release |
 | `make release` | Tag `v<version>` from `Cargo.toml`, publish the GitHub release and update the cask in `../homebrew-tap` |
 
 To release, bump `version` in `Cargo.toml`, commit, then run `make release`. It needs `gh`
-logged in and a clone of [homebrew-tap](https://github.com/Devoid-Software/homebrew-tap) next to this
+logged in, notarization credentials stored once with
+`xcrun notarytool store-credentials tinylogi --apple-id <Apple ID> --team-id C8X88F6UXB`, and a clone of [homebrew-tap](https://github.com/Devoid-Software/homebrew-tap) next to this
 repo.
 
 The code is in three files: `src/hidpp.rs` (the HID++ transport), `src/keys.rs` (synthetic key and

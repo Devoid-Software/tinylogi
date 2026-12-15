@@ -2,7 +2,7 @@
 <!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
 <plist version="1.0">
 <dict>
-  <key>CFBundleIdentifier</key><string>net.caltona.tinylogi</string>
+  <key>CFBundleIdentifier</key><string>com.devoidsoftware.tinylogi</string>
   <key>CFBundleName</key><string>tinylogi</string>
   <key>CFBundleExecutable</key><string>tinylogi</string>
   <key>CFBundlePackageType</key><string>APPL</string>

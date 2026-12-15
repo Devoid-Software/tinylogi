@@ -1,14 +1,19 @@
-# Signing with a fixed identity keeps macOS privacy permissions across rebuilds.
+# Signing with a fixed identity keeps macOS privacy permissions across rebuilds. Everything is
+# signed with the Developer ID (hardened runtime, secure timestamp) so it can be notarized.
 VERSION := $(shell sed -n 's/^version = "\(.*\)"/\1/p' Cargo.toml)
 BIN := target/release/tinylogi
 APP := target/Tinylogi.app
 ZIP := target/Tinylogi-$(VERSION).zip
-SIGN := codesign -f -s tinylogi -i net.caltona.tinylogi
+BUNDLE_ID := com.devoidsoftware.tinylogi
+IDENTITY ?= Developer ID Application: Devoid Software LLC (C8X88F6UXB)
+# notarytool credentials stored with `xcrun notarytool store-credentials tinylogi`.
+NOTARY_PROFILE ?= tinylogi
+SIGN := codesign -f -s "$(IDENTITY)" -i $(BUNDLE_ID) --options runtime --timestamp
 TAG := v$(VERSION)
 TAP ?= ../homebrew-tap
 CASK := $(TAP)/Casks/tinylogi.rb
 
-.PHONY: build app icon dist release dev log
+.PHONY: build app icon notarize dist release dev log
 
 # Sign a fresh copy and move it into place: macOS caches signatures per file, and a binary
 # rewritten in place gets killed at launch (OS_REASON_CODESIGNING).
@@ -30,11 +35,19 @@ app: build
 icon:
 	macos/icon.sh
 
-# Release asset for the Homebrew cask: the app plus its LaunchAgent, signing cert and example config.
-dist: app
+# Notarizes the app and staples the ticket to it, so Gatekeeper accepts it even offline.
+notarize: app
+	rm -f target/notarize.zip
+	ditto -c -k --keepParent $(APP) target/notarize.zip
+	xcrun notarytool submit target/notarize.zip --keychain-profile $(NOTARY_PROFILE) --wait
+	xcrun stapler staple $(APP)
+	rm -f target/notarize.zip
+
+# Release asset for the Homebrew cask: the notarized app plus its LaunchAgent and example config.
+dist: notarize
 	rm -rf target/dist $(ZIP)
 	mkdir -p target/dist
-	cp -R $(APP) macos/net.caltona.tinylogi.plist macos/tinylogi-cert.pem tinylogi.example.toml target/dist/
+	cp -R $(APP) macos/$(BUNDLE_ID).plist tinylogi.example.toml target/dist/
 	ditto -c -k --norsrc --noextattr --noacl target/dist $(ZIP)
 	shasum -a 256 $(ZIP)
 
