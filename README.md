@@ -72,7 +72,7 @@ identity, pass it to make: `make app IDENTITY="Developer ID Application: …"`.
 
 To release, bump `version` in `Cargo.toml`, commit, then run `make release`. It needs `gh`
 logged in, notarization credentials stored once with
-`xcrun notarytool store-credentials tinylogi --apple-id <Apple ID> --team-id C8X88F6UXB`, and a clone of [homebrew-tap](https://github.com/Devoid-Software/homebrew-tap) next to this
+`xcrun notarytool store-credentials tinylogi-notary --key AuthKey_<id>.p8 --key-id <id> --issuer <issuer ID>`, and a clone of [homebrew-tap](https://github.com/Devoid-Software/homebrew-tap) next to this
 repo.
 
 The code is in three files: `src/hidpp.rs` (the HID++ transport), `src/keys.rs` (synthetic key and

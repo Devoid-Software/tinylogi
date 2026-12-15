@@ -6,8 +6,8 @@ APP := target/Tinylogi.app
 ZIP := target/Tinylogi-$(VERSION).zip
 BUNDLE_ID := com.devoidsoftware.tinylogi
 IDENTITY ?= Developer ID Application: Devoid Software LLC (C8X88F6UXB)
-# notarytool credentials stored with `xcrun notarytool store-credentials tinylogi`.
-NOTARY_PROFILE ?= tinylogi
+# notarytool credentials stored with `xcrun notarytool store-credentials tinylogi-notary`.
+NOTARY_PROFILE ?= tinylogi-notary
 SIGN := codesign -f -s "$(IDENTITY)" -i $(BUNDLE_ID) --options runtime --timestamp
 TAG := v$(VERSION)
 TAP ?= ../homebrew-tap
