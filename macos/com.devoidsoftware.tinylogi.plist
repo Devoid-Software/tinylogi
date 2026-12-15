@@ -3,6 +3,8 @@
 <plist version="1.0">
 <dict>
   <key>Label</key><string>com.devoidsoftware.tinylogi</string>
+  <!-- Lists the job under Tinylogi in Login Items, rather than the signing team's name. -->
+  <key>AssociatedBundleIdentifiers</key><string>com.devoidsoftware.tinylogi</string>
   <key>ProgramArguments</key>
   <array><string>/Applications/Tinylogi.app/Contents/MacOS/tinylogi</string></array>
   <key>RunAtLoad</key><true/>

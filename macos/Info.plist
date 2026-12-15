@@ -3,7 +3,8 @@
 <plist version="1.0">
 <dict>
   <key>CFBundleIdentifier</key><string>com.devoidsoftware.tinylogi</string>
-  <key>CFBundleName</key><string>tinylogi</string>
+  <key>CFBundleName</key><string>Tinylogi</string>
+  <key>CFBundleDisplayName</key><string>Tinylogi</string>
   <key>CFBundleExecutable</key><string>tinylogi</string>
   <key>CFBundlePackageType</key><string>APPL</string>
   <key>CFBundleIconFile</key><string>AppIcon</string>
